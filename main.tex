@@ -1,0 +1,263 @@
+
+ \documentclass[a4paper,12pt]{report}
+\usepackage[utf8]{inputenc}
+\usepackage{geometry}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{enumitem}
+\usepackage[numbers]{natbib}
+\usepackage{xcolor}
+\usepackage[style=numeric,backend=biber]{biblatex}
+\usepackage[table,xcdraw]{xcolor}
+\usepackage{listings}
+\usepackage{float}
+\usepackage{titlesec}
+\usepackage{lipsum}
+\usepackage{setspace}
+\usepackage{makecell}
+\usepackage{amsmath, amssymb, amsfonts}
+\usepackage{algorithm}
+\usepackage{algorithmic}
+
+
+\addbibresource{references.bib}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    citecolor=blue,
+    urlcolor=blue
+}
+\newenvironment{breakablealgorithm}
+  {% \begin{breakablealgorithm}
+   \begin{center}
+     \refstepcounter{algorithm}% New algorithm
+     \hrule height.8pt depth0pt \kern2pt% \@fs@pre for \@fs@ruled
+     \renewcommand{\caption}[2][\relax]{% Make a new \caption
+       {\raggedright\textbf{\ALG@name~\thealgorithm} ##2\par}%
+       \ifx\relax##1\relax % #1 is \relax
+         \addcontentsline{loa}{algorithm}{\protect\numberline{\thealgorithm}##2}%
+       \else % #1 is not \relax
+         \addcontentsline{loa}{algorithm}{\protect\numberline{\thealgorithm}##1}%
+       \fi
+       \kern2pt\hrule\kern2pt
+     }
+     
+  }{% \end{breakablealgorithm}
+     \kern2pt\hrule\relax% \@fs@post for \@fs@ruled
+   \end{center}
+  }
+
+% Set the margins
+\geometry{margin=1in}
+
+% Title settings
+\titleformat{\chapter}[display]
+  {\normalfont\huge\bfseries}{\chaptertitlename\ \thechapter}{20pt}{\Huge}
+
+\begin{document}
+
+\begin{titlepage}
+    \centering
+    \includegraphics[width=0.15\textwidth]{Indian_Institute_of_Space_Science_and_Technology_Logo.png}\par\vspace{1cm}
+    {\scshape\LARGE Indian Institute of Space Science and Technology \par}
+    \vspace{1cm}
+    {\scshape\Large Project Report\par}
+    \vspace{1.5cm}
+    {\huge\bfseries Adaptive Controls for Job Routing in multi-server Heterogeneous Queuing System\par}
+    \vspace{2cm}
+    {\Large\itshape Author\par}
+    \vfill
+    Supervised By\par
+    Guide Name\\
+    Designation,\\
+    Institute\\
+    
+
+    \vfill
+
+    {\large \today\par}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+\chapter{Abstract}
+
+    \section{Dwaipayan}
+        \subsection{Abstract}
+            We are addressing the problem in this project to efficiently route the jobs, which are arriving in the central queue, to a system of heterogeneous servers. In the homogeneous server system (i.e., service rate is the same for all servers in the system) case, the only goal is to keep all servers in the system busy. In the heterogeneous server (i.e., all servers have different service rates) system case, especially for the two-server (one fast one slow) case, finding the optimal threshold policy is also a little trivial and greedy, which is to route the job(s) to slow server(s) when the queue length exceeds a certain threshold. But in the case of a heterogeneous multi-server system, finding the optimal threshold policy is non-trivial and remains an unsolved problem. So, in this project, first we are trying to solve this problem using the method ACHQ, an efficient policy gradient-based algorithm with a low-dimensional threshold policy parameterization, proposed in the paper. This algorithm ensures the convergence to a stationary point in the case of a multi-server system and convergence to the global optimum in the case of a two-server system.
+
+    \section{sai} 
+        \subsection{abstract}
+            In this study, the goal is to find how to best send jobs, that come into a central queue to servers that are not uniform in their performance. We don’t know in advance, when to send a job, which server to pick and how to minimize the waiting time (especially when the queue keeps changing). For this decision-making problem we need reinforcement learning. The challenge is the system’s state space. All the possible situations of queue length and server status, is huge. As the number of servers increases, the number of possible states grows exponentially. That makes standard RL methods very slow and inefficient. Based on the policy gradient method, a new Reinforcement Learning algorithm called ACHQ is proposed. This algorithm uses a smooth simple decision rule, the soft threshold rule, in which it decides when to start using slower servers as the queue gets longer. The two main contributions are: in the general multi-server case, the ACHQ converges to a stationary point (that is, the ACHQ is always stable for all systems) and in the case of two servers, the stationary point is an approximate global optimum. It was observed that ACHQ reduced the average job response time by about 30\%.
+    
+
+\section{UJJAL} \subsection{abstract}
+
+The study, models the problem of routing jobs in a system of heterogeneous servers, where each server operates at a different service rate. Jobs arrive randomly into a single central queue, and a router must decide whether to assign a job to an available server or wait for a faster one to become free. The goal is to minimize the average response time of jobs, which includes both waiting and service times.To capture this decision-making process mathematically, the queueing system is formulated as an average-cost Markov Decision Process (MDP). Each system state represents the number of jobs in the queue and the busy status of each server, while actions correspond to routing a job to a specific server or waiting. The cost function is defined as the total number of jobs in the system.
+
+    \section{Final}
+        \subsection{Abstarct}
+            The study, models the problem of routing jobs in a multi-server heterogeneous queuing system, where each server operates at a different service rate. Jobs arrive randomly into a single central queue, and a router must decide whether to assign a job to an available server or wait for a faster one to become free. The two-server (one fast one slow) case, finding the threshold policy is optimal, which is also a trivial and greedy. But in the case of a heterogeneous multi-server system, finding the optimal threshold policy is non-trivial and remains a challenge. So, in this project, first we are trying to solve this problem using the method ACHQ, an efficient policy gradient-based algorithm with a low-dimensional threshold policy parameterization, proposed in the paper. This algorithm ensures the convergence to a stationary point in the case of a multi-server system and convergence to the global optimum in the case of a two-server system.
+% Technique 1
+\chapter{Introduction}
+\section{- Hemant}
+\subsection{Problem Understanding}
+    We are presented with a system in which jobs arriving at the system are fed to a set of \textit{K} heterogeneous servers (each having different service rates) via a single/central queue.
+    The Goal is to allot jobs to servers in such a way that the total time spent by jobs in the system is minimised.
+\subsection{Mathematical Model and Objective}
+    The system at our hand can be mathematically represented as a Queueing Model. \newline \textbf{$(M/M/k/L_{m}/\infty/FCFS)$} is the notation of this Queueing Model according to Kendall.
+    Let's observe each of these component and what they tell us about the system:
+    \begin{enumerate}
+        \item \textbf{M}: The first \textit{M} says that inter-arrival times to the system follow a Markovian Process. In the paper, it is modelled as a Poisson process with mean inter-arrival time $\lambda$.
+        \item \textbf{M}: The second \textit{M} tells that the service time follow a Markovian Process. In the paper, it is modelled as an Exponential process with mean service time $\mu$ (read further).
+        \item \textbf{k}: This denotes the number of servers in the system. This set of \textit{k} servers is heterogeneous, each having a different mean service time $\mu_i$.
+        \item \textbf{$L_m$}: This denotes the buffer size or the maximum length of the queue in the system.
+        \item \textbf{$\infty$}: This denotes that the customers/jobs come from an infinite population.
+        \item \textbf{FCFS}: FCFS or \textit{First Come First Serve} is the queue discipline followed in system.
+    \end{enumerate}
+\subsection{Objective}
+    For a customer \textit{i}, \textit{$T_r,i$} denotes the response time for that customer. It is the total time customer \textit{i} spends in the system, includes both time spent in Queue and during service.
+    \newline Then the mean/expected response time ($T_r$) is given as:
+    $$
+    T_r = \lim_{n \to \infty} \frac{1}{n} \mathbb{E} \left[ \sum_{i=1}^n T_{r,i} \right]   
+    $$
+
+
+    Our goal is to route customers in the queue to the servers in such a way that the mean response time is minimised.
+ 
+
+
+
+
+    
+    
+    
+
+
+
+\chapter{Project Workflow}
+
+\section{s  ai} \subsection{Project Workflow}
+The steps taken in the problem formulation are:
+\begin{enumerate}
+    \item Define model $\rightarrow$ establish the formal structure and parameters of the model
+    \item Describe policy $\rightarrow$ outline the characteristics and goals of the optimal policy
+    \item Formulate the problem as a Markov Decision Process.
+\end{enumerate}
+
+\section{Defining the Model}
+It is a queueing model with:
+\begin{itemize}
+    \item Single central queue where jobs arrive (following a Poisson process with a known arrival rate $\lambda > 0$)
+    \item $k$ heterogeneous servers
+    \item Capacity of the central queue: at most $l_M$ jobs
+    \item The router decides when to send a job from the queue to a server and which server the job should go to. This decision is made according to a policy denoted by $\pi$.
+    \item At server $i$, the service time is modelled as an exponential random variable with rate $\mu_i$ (known to the router).
+    \item A larger $\mu_i$ means the server is faster.
+\end{itemize}
+Assumptions:
+\begin{enumerate}
+    \item We assume that the servers are ordered as $\mu_1 \ge \mu_2 \ge \dots \ge \mu_k$ from fastest ($\mu_1$) to slowest ($\mu_k$).
+    \item The system is stable when $\lambda < \sum_{i=1}^{k} \mu_i$.
+    \item A job once routed to a server cannot be recalled or interrupted until it runs to completion.
+\end{enumerate}
+
+\section{Describing the Policy}
+\subsection{Optimal Policy}
+\textbf{Objective:} find an optimal policy that minimizes the expected response time $T_r$.
+
+\bigskip
+$T_r = \lim_{n \to \infty} \frac{1}{n} \mathbb{E}_{\pi} \left[ \sum_{i=0}^{n} T_{r,i} \right]$ where $T_{r,i}$ is the response time of the ${i}^{th}$ job.
+
+\bigskip
+$T_{r,i}$ is defined as the time taken by the ${i}^{th}$ job from its arrival into the queue to its exit from the system after service.
+
+\bigskip
+$T_{r,i}$ = sum of waiting time and service time of the ${i}^{th}$ job
+
+\bigskip
+The goal of a policy optimizing the expected response time is to balance the trade-off between sending a job right now to a slower server, or waiting for a faster server to become available.
+
+\subsection{Threshold Policy}
+Suppose $Q$ is the total number of jobs waiting in the queue and $\theta_i$ is a specific queue length associated with the fastest available server $i$ then,
+
+\bigskip
+\textbf{Threshold policy} = \begin{cases}
+    \text{Route job to fastest available server } i, & \text{if } Q > \theta_i 
+    \\
+    \text{Wait for the next timestep,} & \text{otherwise}
+\end{cases}
+
+\bigskip
+\textbf{Intuition:} if there are a lot of jobs in the queue and there is pressure to clear the backlog, the router should send a job to a slower server right now. But if there are only a few jobs in the queue, then it should wait for a faster server to become available.
+
+\bigskip
+For a queueing system with only two servers, one fast and one slow, a threshold policy has been proved to be optimal.
+
+\section{Queue as a Markov Decision Process}
+    To further simplify and understand our Model, we can model it as a \textit{Markov Decision Process}. Any MDP is completely defined if we know all possible \textit{States}, \textit{Actions}(that can be performed at each state), \textit{Transition Probabilities}, and \textit{Reward/Cost} (at each state).
+    For the system under consideration MDP model is as follows:
+    \begin{itemize}
+        \item \textbf{States Space ($\mathcal{S}$)}: 
+        $S = L\times B^1\times....\times B^k$\\
+        where, $L=\{0,1,2,...,m\}, B^i=\{0,1\}, i=1,2,...,k$\\
+       where $L$ is the number of jobs in the queue, and $B^i$ indicates if server $i$ is busy (1) or idle (0).\\
+        \textit{\textbf{Note}: The $|\mathcal{S}| = (L_m + 1)2^k$}
+        \item \textbf{Action Space (\textit{$\mathcal{A}$})}: 
+        $\mathcal{A} = \{a\}$\\
+        where, $a$ = 
+        \begin{cases}
+            $\text{i}$, & \text{send the job to ${i}^{th}$ server}\\
+            0, & \text{wait}
+        \end{cases}\\
+        \textit{\textbf{Note}: The $|\mathcal{A}| = k+1$}
+        \item \textbf{Transition Probabilities}: The transition probabilities $\Pr(s'\mid s, a)$ are determined by the arrival rate $\lambda$ and service rates $\mu = (\mu_1, \ldots, \mu_k)$, as well as the action taken.
+        \item \textbf{Cost per State}: Total number of jobs in the system (queue plus in service):
+\[
+  c(s) = L + \sum_{j=1}^{k} B^j
+\]
+        \item \textbf{Policy}:
+        The policy is denoted as $\pi(.|s)$.
+        \end{itemize}
+\subsubsection{Average Cost}
+    The average cost incurred can be expressed (under policy $\pi$) as 
+$$C = \lim_{T \to \infty} \frac{1}{T} \mathbb{E}_\pi \left[ \sum_{t=0}^{T-1} c(s_t) \right]
+$$
+    The expression above is equivalent to the expression for average response $T_r$.
+    \newline Aternatively, we have,
+$$C = \lim_{T \to \infty} \frac{1}{T} \mathbb{E}_\pi \left[ \sum_{t=0}^{T-1} \left(  L_t + \sum_{j=1}^{k} B_t^j\right) \right]
+$$
+
+\subsubsection{Optimisation Problem}
+    Find a routing policy $\pi$ that, for each system state, decides whether to route a job to a server or wait, so as to minimise the long-run average number of jobs in the system (equivalently, the expected response time).
+    \\
+    That is,
+$$arg\min\limits_{\pi} \lim_{T \to \infty} \frac{1}{T} \mathbb{E}_\pi \left[ \sum_{t=0}^{T-1} \left( L_t + \sum_{j=1}^{k} B_t^j \right) \right]$$
+
+
+
+\chapter{Model performance}
+   
+
+    
+
+
+
+
+\chapter{Conclusion and Future Work}
+\section{Conclusion}
+
+The project effectively applies a Markov Decision Process (MDP) framework to optimize job routing in systems with servers of varying speeds. By combining reinforcement learning principles with MDP modeling, the ACHQ algorithm is able to learn highly efficient routing strategies that reduce the overall response time. The MDP model accurately reflects the random nature of job arrivals and service completions, while the Actor–Critic structure ensures fast learning and stable convergence. In summary, this MDP-driven approach offers greater flexibility, efficiency, and scalability than conventional routing methods.
+
+        
+        
+% References section
+\printbibliography 
+
+\end{document}
+
+
